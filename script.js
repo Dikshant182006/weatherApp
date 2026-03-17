@@ -7,7 +7,7 @@ const apikey = "0ea17854522f2763c5527ea5470df1ad";
 
 weatherForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const city = cityInput.value;
+    const city = cityInput.value.trim();
 
     if(city) {
         try {
@@ -16,12 +16,14 @@ weatherForm.addEventListener("submit", async (e) => {
         }
         catch(error) {
             console.error(error);
-            displayError(error);
+            displayError(error.message);
         }
     } else {
         displayError("Please enter a city");
     }
 
+    cityInput.value = "";
+    
 });
 
 async function getWeatherData(city) {
@@ -47,7 +49,6 @@ function displayWeatherInfo(data){
            console.log(data);
            card.textContent = "";
            card.style.display = "flex";
-           
 
            const cityDisplay = document.createElement("h1");
            const tempDisplay = document.createElement("p");
@@ -58,8 +59,11 @@ function displayWeatherInfo(data){
            cityDisplay.textContent = city;
            tempDisplay.textContent = `${(temp - 273.15).toFixed(1)}°C`;
            humidityDisplay.textContent = `Humidity: ${humidity}%`
-           descDisplay.textContent = description;
-           weatherEmoji.textContent = getWeatherEmoji(id);
+           
+           const iconCode = data.weather[0].icon;
+           const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+           weatherEmoji.innerHTML = `<img src="${iconUrl}" alt="weather icon">`;
 
            cityDisplay.classList.add("cityDisplay");
            tempDisplay.classList.add("tempDisplay");
@@ -67,40 +71,13 @@ function displayWeatherInfo(data){
            descDisplay.classList.add("descDisplay");
            weatherEmoji.classList.add("weatherEmoji");
 
+           descDisplay.textContent = description.toUpperCase();
+
            card.appendChild(cityDisplay);
            card.appendChild(tempDisplay);
            card.appendChild(humidityDisplay);
            card.appendChild(descDisplay);
            card.appendChild(weatherEmoji);
-}
-
-function getWeatherEmoji(weatherId) {
-
-    switch (true) {
-        case (weatherId >= 200 && weatherId < 300):
-            return "⛈️"; // Thunderstorm
-
-        case (weatherId >= 300 && weatherId < 400):
-            return "🌦️"; // Drizzle
-
-        case (weatherId >= 500 && weatherId < 600):
-            return "🌧️"; // Rain
-
-        case (weatherId >= 600 && weatherId < 700):
-            return "❄️"; // Snow
-
-        case (weatherId >= 700 && weatherId < 800):
-            return "🌫️"; // Atmosphere (fog, smoke, etc.)
-
-        case (weatherId === 800):
-            return "☀️"; // Clear sky
-
-        case (weatherId > 800 && weatherId < 900):
-            return "☁️"; // Clouds
-
-        default:
-            return "❓";
-    }
 }
 
 function displayError(message){
